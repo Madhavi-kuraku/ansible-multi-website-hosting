@@ -1,0 +1,5 @@
+<VirtualHost *:61>
+	DocumentRoot {{ doc_root1 }}
+	ErrorLog /var/log/apache2/mysite1_error.log
+	Customlog /var/log/apache2/mysite1_access.log combined
+</VirtualHost>

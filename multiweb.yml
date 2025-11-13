@@ -1,0 +1,56 @@
+---
+- name: multiwebsite hosting
+  hosts: all
+  become: true
+  vars:
+    - file_name1: mysite1
+    - file_name2: mysite2
+    - doc_root1: /var/www/mysite1
+    - doc_root2: /var/www/mysite2
+  tasks:
+    - name: create the folder1
+      ansible.builtin.file:
+        path: /var/www/{{ file_name1 }}
+        state: directory
+    - name: create the folder2
+      ansible.builtin.file:
+        path: /var/ww/{{ file_name2 }}
+        state: directory
+    - name: copying the website files
+      ansible.builtin.copy:
+        src: /root/example/
+        dest: /var/www/{{ file_name1 }}
+    - name: copying the website files
+      ansible.builtin.copy:
+        src: /root/example/
+        dest: /var/www/{{ file_name2 }}
+    - name: installing apache2
+      ansible.builtin.shell: apt install apache2 -y
+    - name: writing configuration files to mysite1
+      ansible.builtin.template:
+        src: mysite1.conf.j2
+        dest: /etc/apache2/sites-available/mysite1.conf
+    - name: writing conf files to mysite2
+      ansible.builtin.template:
+        src: mysite2.conf.j2
+        dest: /etc/apache2/sites-available/mysite2.conf
+    - name: ensuring apache2 listens port 61
+      ansible.builtin.lineinfile:
+        path: /etc/apache2/ports.conf
+        line: "Listen 61"
+        state: present
+        insertafter: EOF
+    - name: ensuring apache2 listens port 62
+      ansible.builtin.lineinfile:
+        path: /etc/apache2/ports.conf
+        line: "Listen 62"
+        state: present
+    - name: enableing site1
+      command: a2ensite mysite1.conf
+    - name: enabling site2
+      command: a2ensite mysite2.conf
+    - name: restarting apache2
+      ansible.builtin.service:
+        name: apache2
+        state: restarted
+
